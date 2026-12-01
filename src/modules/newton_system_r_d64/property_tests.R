@@ -1,0 +1,18 @@
+source("types.R")
+source("errors.R")
+source("fast_path.R")
+source("core.R")
+stopifnot(abs(fast_centered_ss(c(1, 2, 3)) - 2.0) < 1e-12)
+set.seed(8128)
+target <- function(v) c(v[1]^2 - v[2], v[1] + v[2] - 6)
+for (trial in seq_len(12)) {
+  start <- c(1.5 + runif(1, -0.4, 0.4), 3.5 + runif(1, -0.4, 0.4))
+  fit <- newton_system(target, start, tol = 1e-12, maxit = 60L)
+  stopifnot(fit$converged)
+  stopifnot(max(abs(target(fit$root))) < 1e-9)
+  stopifnot(abs(fit$root[1] - 2) < 1e-7)
+  stopifnot(abs(fit$root[2] - 4) < 1e-7)
+  stopifnot(abs(fit$root[1]^2 - fit$root[2]) < 1e-8)
+  stopifnot(abs(fit$root[1] + fit$root[2] - 6) < 1e-8)
+  stopifnot(fit$iterations >= 1L)
+}
