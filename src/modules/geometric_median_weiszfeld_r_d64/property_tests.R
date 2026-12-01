@@ -1,0 +1,26 @@
+source("types.R")
+source("errors.R")
+source("fast_path.R")
+source("core.R")
+stopifnot(abs(fast_centered_ss(c(1, 2, 3)) - 2.0) < 1e-12)
+set.seed(2026)
+objective <- function(p, pts) sum(sqrt(rowSums((sweep(pts, 2L, p, "-"))^2)))
+for (trial in seq_len(12)) {
+  n <- 5 + (trial %% 6)
+  pts <- matrix(rnorm(n * 3), nrow = n, ncol = 3)
+  fit <- geometric_median_weiszfeld(pts, tol = 1e-12, maxit = 2000L)
+  stopifnot(fit$converged)
+  stopifnot(length(fit$median) == 3L)
+  base <- objective(fit$median, pts)
+  stopifnot(base <= objective(colMeans(pts), pts) + 1e-9)
+  for (k in seq_len(3)) {
+    noisy <- fit$median + rnorm(3, sd = 1e-3)
+    stopifnot(base <= objective(noisy, pts) + 1e-6)
+  }
+  off <- c(3.5, -2.0, 1.25)
+  moved <- geometric_median_weiszfeld(pts + rep(off, each = n), tol = 1e-12)
+  stopifnot(max(abs((moved$median - off) - fit$median)) < 1e-6)
+  line <- rnorm(2 * 7 + 1)
+  line_fit <- geometric_median_weiszfeld(line)
+  stopifnot(abs(line_fit$median - median(line)) < 1e-7)
+}
