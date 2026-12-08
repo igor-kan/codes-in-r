@@ -1,0 +1,23 @@
+source("types.R")
+source("errors.R")
+source("fast_path.R")
+source("core.R")
+stopifnot(abs(fast_centered_ss(c(1, 2, 3)) - 2.0) < 1e-12)
+set.seed(6702)
+for (trial in seq_len(15)) {
+  n <- 8 + trial
+  x <- rnorm(n)
+  y <- runif(1, -2, 2) * x + rnorm(n)
+  fit <- fisher_z_confidence(x, y)
+  stopifnot(fit$r >= -1 - 1e-12, fit$r <= 1 + 1e-12)
+  stopifnot(fit$lower >= -1 - 1e-12, fit$upper <= 1 + 1e-12)
+  stopifnot(fit$lower <= fit$r + 1e-12, fit$r <= fit$upper + 1e-12)
+  stopifnot(fit$p_value >= 0, fit$p_value <= 1)
+  stopifnot(abs(fit$se - 1 / sqrt(n - 3)) < 1e-12)
+  stopifnot(abs(fit$z - atanh(fit$r)) < 1e-12)
+  stopifnot(abs(fisher_z_confidence(y, x)$r - fit$r) < 1e-12)
+  stopifnot(abs(fisher_z_confidence(3 * x + 2, y)$r - fit$r) < 1e-9)
+  stopifnot(abs(fisher_z_confidence(x, -y)$r + fit$r) < 1e-9)
+  wider <- fisher_z_confidence(x, y, conf.level = 0.99)
+  stopifnot((wider$upper - wider$lower) >= (fit$upper - fit$lower) - 1e-12)
+}
