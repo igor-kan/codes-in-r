@@ -1,0 +1,25 @@
+source("types.R")
+source("errors.R")
+source("fast_path.R")
+source("core.R")
+stopifnot(abs(fast_centered_ss(c(1, 2, 3)) - 2.0) < 1e-12)
+set.seed(6708)
+for (trial in seq_len(12)) {
+  n <- 2L + (trial %% 4L)
+  M <- matrix(rnorm(n * n), nrow = n)
+  S <- (M + t(M)) / 2
+  fit <- gershgorin_bounds(S)
+  stopifnot(length(fit$centers) == n, length(fit$radii) == n)
+  stopifnot(all(fit$radii >= 0))
+  stopifnot(all(fit$centers >= fit$lower), all(fit$centers <= fit$upper))
+  ev <- eigen(S, symmetric = TRUE, only.values = TRUE)$values
+  stopifnot(all(ev >= fit$lower - 1e-8), all(ev <= fit$upper + 1e-8))
+  scaled <- gershgorin_bounds(3 * S)
+  stopifnot(abs(scaled$lower - 3 * fit$lower) < 1e-8 * (1 + abs(fit$lower)))
+  stopifnot(abs(scaled$upper - 3 * fit$upper) < 1e-8 * (1 + abs(fit$upper)))
+  shift <- gershgorin_bounds(S + 4 * diag(n))
+  stopifnot(max(abs(shift$radii - fit$radii)) < 1e-9)
+  stopifnot(max(abs(shift$centers - (fit$centers + 4))) < 1e-9)
+  stopifnot(abs(shift$lower - (fit$lower + 4)) < 1e-9)
+  stopifnot(abs(shift$upper - (fit$upper + 4)) < 1e-9)
+}
