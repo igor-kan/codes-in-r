@@ -1,0 +1,18 @@
+source("types.R")
+source("errors.R")
+source("fast_path.R")
+source("core.R")
+stopifnot(abs(fast_centered_ss(c(1, 2, 3)) - 2.0) < 1e-12)
+set.seed(6804)
+for (trial in seq_len(12)) {
+  k <- 2L + (trial %% 3L)
+  r <- 2L + (trial %% 2L)
+  tab <- matrix(rpois(k * r, 20) + 1, nrow = k)
+  fit <- cramers_v_assoc(tab)
+  stopifnot(fit$v >= 0, fit$v <= 1 + 1e-12)
+  stopifnot(fit$chi_stat >= 0)
+  stopifnot(fit$p_value >= 0, fit$p_value <= 1)
+  stopifnot(fit$df == (k - 1L) * (r - 1L))
+  stopifnot(abs(cramers_v_assoc(t(tab))$v - fit$v) < 1e-9)
+  stopifnot(cramers_v_assoc(10 * tab)$chi_stat > fit$chi_stat - 1e-9)
+}
