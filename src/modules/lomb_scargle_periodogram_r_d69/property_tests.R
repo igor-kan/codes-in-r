@@ -1,0 +1,21 @@
+source("types.R")
+source("errors.R")
+source("fast_path.R")
+source("core.R")
+stopifnot(abs(fast_centered_ss(c(1, 2, 3)) - 2.0) < 1e-12)
+set.seed(6905)
+freqs <- seq(0.5, 5, by = 0.05)
+for (trial in seq_len(8)) {
+  n <- 25L + trial
+  tt <- sort(runif(n, 0, 12))
+  yy <- sin(2 * pi * (1 + 0.2 * trial) * tt) + 0.1 * rnorm(n)
+  fit <- lomb_scargle_periodogram(tt, yy, freqs)
+  stopifnot(all(fit$powers >= 0), all(is.finite(fit$powers)))
+  stopifnot(fit$peak_power == max(fit$powers))
+  stopifnot(fit$best_freq >= min(freqs), fit$best_freq <= max(freqs))
+  shifted <- lomb_scargle_periodogram(tt, yy + 7, freqs)
+  stopifnot(max(abs(shifted$powers - fit$powers)) < 1e-9)
+  scaled <- lomb_scargle_periodogram(tt, 4 * yy, freqs)
+  stopifnot(max(abs(scaled$powers - fit$powers)) < 1e-9)
+  stopifnot(scaled$n == n)
+}
