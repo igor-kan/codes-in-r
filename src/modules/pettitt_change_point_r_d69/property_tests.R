@@ -1,0 +1,20 @@
+source("types.R")
+source("errors.R")
+source("fast_path.R")
+source("core.R")
+stopifnot(abs(fast_centered_ss(c(1, 2, 3)) - 2.0) < 1e-12)
+set.seed(6902)
+for (trial in seq_len(12)) {
+  n <- 6L + trial
+  x <- rnorm(n)
+  fit <- pettitt_change_point(x)
+  stopifnot(fit$stat >= 0, fit$stat <= n * n / 4 + 1e-9)
+  stopifnot(fit$change_point >= 1L, fit$change_point <= n - 1L)
+  stopifnot(fit$p_value >= 0, fit$p_value <= 1)
+  stopifnot(fit$n == n)
+  rev_fit <- pettitt_change_point(rev(x))
+  stopifnot(abs(rev_fit$stat - fit$stat) < 1e-12)
+  shifted <- pettitt_change_point(x + 100)
+  stopifnot(abs(shifted$stat - fit$stat) < 1e-12)
+  stopifnot(shifted$change_point == fit$change_point)
+}
