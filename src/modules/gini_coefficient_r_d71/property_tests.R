@@ -1,0 +1,17 @@
+source("types.R")
+source("errors.R")
+source("fast_path.R")
+source("core.R")
+stopifnot(abs(fast_centered_ss(c(1, 2, 3)) - 2.0) < 1e-12)
+set.seed(7101)
+for (trial in seq_len(40)) {
+  n <- 1L + (trial %% 10L)
+  x <- rexp(n)
+  g <- gini_coefficient(x)
+  stopifnot(g$gini >= 0, g$gini <= (n - 1) / n + 1e-12)
+  stopifnot(abs(gini_coefficient(sample(x))$gini - g$gini) < 1e-12)
+  stopifnot(abs(gini_coefficient(3.5 * x)$gini - g$gini) < 1e-12)
+  stopifnot(g$n == n)
+  stopifnot(abs(g$total - sum(x)) < 1e-9)
+  stopifnot(abs(gini_coefficient(rep(2.5, n))$gini) < 1e-12)
+}
