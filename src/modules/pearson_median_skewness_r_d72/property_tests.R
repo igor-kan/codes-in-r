@@ -1,0 +1,22 @@
+source("types.R")
+source("errors.R")
+source("fast_path.R")
+source("core.R")
+stopifnot(abs(fast_centered_ss(c(1, 2, 3)) - 2.0) < 1e-12)
+set.seed(7206)
+for (trial in seq_len(40)) {
+  n <- 2L + (trial %% 14L)
+  x <- rexp(n, rate = 1) + trial / 4
+  r <- pearson_median_skew(x)
+  stopifnot(is.finite(r$skewness))
+  stopifnot(r$n == n)
+  shifted <- pearson_median_skew(x + 5.5)
+  stopifnot(abs(shifted$skewness - r$skewness) < 1e-12)
+  scaled <- pearson_median_skew(2.3 * x)
+  stopifnot(abs(scaled$skewness - r$skewness) < 1e-12)
+  reflected <- pearson_median_skew(-x)
+  stopifnot(abs(reflected$skewness + r$skewness) < 1e-12)
+  perm <- pearson_median_skew(x[sample.int(n)])
+  stopifnot(abs(perm$skewness - r$skewness) < 1e-12)
+  stopifnot(abs(pearson_median_skew(rep(4, n))$skewness) < 1e-12)
+}
