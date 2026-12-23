@@ -1,0 +1,8 @@
+source("types.R")
+source("errors.R")
+source("fast_path.R")
+source("core.R")
+stopifnot(abs(fast_centered_ss(c(1, 2, 3)) - 2.0) < 1e-12)
+x <- c(2.0, 4.0, 6.0, 8.0, 10.0)
+hr <- huber_location(x, delta = 5.0)
+stopifnot(abs(hr$mu - 6.0) < 1e-9)
