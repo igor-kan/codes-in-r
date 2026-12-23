@@ -1,0 +1,8 @@
+source("types.R")
+source("errors.R")
+source("fast_path.R")
+source("core.R")
+stopifnot(abs(fast_centered_ss(c(1, 2, 3)) - 2.0) < 1e-12)
+g <- compute_gini(c(5, 10, 15, 25, 45))
+stopifnot(g$gini >= 0.0 && g$gini <= 1.0)
+stopifnot(abs(tail(g$lorenz_y, 1) - 1.0) < 1e-12)
