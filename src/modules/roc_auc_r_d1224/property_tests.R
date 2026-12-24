@@ -1,0 +1,8 @@
+source("types.R")
+source("errors.R")
+source("fast_path.R")
+source("core.R")
+stopifnot(abs(fast_centered_ss(c(1, 2, 3)) - 2.0) < 1e-12)
+r <- compute_roc_auc(c(0.9, 0.6, 0.4, 0.2), c(1, 0, 1, 0))
+stopifnot(r$auc >= 0.0 && r$auc <= 1.0)
+stopifnot(abs(r$auc - 0.75) < 1e-12)
