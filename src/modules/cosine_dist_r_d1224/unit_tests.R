@@ -1,0 +1,11 @@
+source("types.R")
+source("errors.R")
+source("validation.R")
+source("core.R")
+source("invariants.R")
+check_numeric_vec(c(1.0, 2.0))
+X <- rbind(c(1, 0), c(0, 1), c(2, 0))
+res <- cosine_sim_matrix(X)$sim
+stopifnot(abs(res[1, 2]) < 1e-12)
+stopifnot(abs(res[1, 3] - 1.0) < 1e-12)
+ensure_stat_invariant(TRUE)
